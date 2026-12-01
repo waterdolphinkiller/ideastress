@@ -362,6 +362,20 @@ def scan_repo(repo_path: str, price: str, daily_calls: int) -> None:
     console.print_json(model_to_json(rep))
 
 
+@main.command("export-xlsx")
+@click.option("--input", "input_path", type=click.Path(exists=True), required=True, help="Path to venture.yaml ledger.")
+@click.option("--out", "out_path", type=click.Path(), default="ideastress_model.xlsx", help="Where to write the workbook.")
+def export_xlsx(input_path: str, out_path: str) -> None:
+    """Export the financial model as an Excel workbook with live formulas (Excel, LibreOffice, Google Sheets)."""
+    from ideastress.reports.xlsx_model import export_model_xlsx
+
+    req = load_ledger_yaml(input_path)
+    if req.financials is None:
+        raise click.UsageError("The ledger has no 'financials' section to model.")
+    Path(out_path).write_bytes(export_model_xlsx(req.financials, title=req.idea))
+    console.print(f"[green]Saved formula model to {out_path}[/green] (edit the yellow cells on the Assumptions sheet)")
+
+
 @main.command()
 def mcp() -> None:
     """Start the zero-dependency JSON-RPC 2.0 stdio MCP server for Claude Code / Cursor / Codex."""

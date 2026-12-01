@@ -205,6 +205,18 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["repo_path"]
         }
     },
+    {
+        "name": "export_model_xlsx",
+        "description": "Write the venture.yaml financial model to an Excel workbook with live formulas (Assumptions sheet with named inputs; Base, Conservative and Optimistic month-by-month sheets; Summary). The founder can change any assumption in Excel, LibreOffice or Google Sheets and the model recalculates. Returns the path and the headline numbers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "ledger_yaml_path": {"type": "string"},
+                "out_path": {"type": "string", "default": "ideastress_model.xlsx"}
+            },
+            "required": ["ledger_yaml_path"]
+        }
+    },
 ]
 
 
@@ -422,6 +434,24 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
             else None,
         }
 
+    if name == "export_model_xlsx":
+        from pathlib import Path
+
+        from ideastress.reports.xlsx_model import build_model_workbook, evaluated_workbook, write_xlsx
+
+        req = load_ledger_yaml(arguments["ledger_yaml_path"])
+        if req.financials is None:
+            raise ValueError("The ledger has no 'financials' section to model.")
+        sheets, names = build_model_workbook(req.financials, title=req.idea)
+        out = Path(arguments.get("out_path") or "ideastress_model.xlsx")
+        out.write_bytes(write_xlsx(sheets, names))
+        wb = evaluated_workbook(sheets, names)
+        headline = {}
+        for scen in ("Conservative", "Base", "Optimistic"):
+            headline[scen.lower()] = {"ending_cash": wb.value(scen, "B29"), "lowest_cash": wb.value(scen, "B30"), "runway_months": wb.value(scen, "B31")}
+        return {"path": str(out.resolve()), "sheets": [s.name for s in sheets], "headline": headline,
+                "how_to_use": "Edit the yellow cells on the Assumptions sheet; every sheet recalculates."}
+
     if name == "diff_assumption_ledger":
         b = load_ledger_yaml(arguments["before_yaml_path"])
         a = load_ledger_yaml(arguments["after_yaml_path"])
@@ -461,7 +491,7 @@ def handle_jsonrpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "ideastress-mcp", "version": "0.8.1"},
+                    "serverInfo": {"name": "ideastress-mcp", "version": "0.9.0"},
                 },
             }
         if method == "tools/list":

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ideastress"
-version = "0.8.1"
+version = "0.9.0"
 description = "Open-source Business-as-Code feasibility, reverse unit-economics solver, 1,000-run Monte Carlo, real CPC falsification, AI token margin stress-tester, and evidence-first engine for founders & AI agents."
 readme = "README.md"
 license = {text = "MIT"}

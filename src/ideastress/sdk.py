@@ -32,3 +32,11 @@ class IdeaStress:
 
     def diff(self, before_path: str | Path, after_path: str | Path) -> LedgerDiffResult:
         return diff_ledgers(load_ledger_yaml(before_path), load_ledger_yaml(after_path))
+
+    def export_xlsx(self, financials: FinancialInputs, path: str | Path, title: str = "") -> Path:
+        """Write the model as an Excel workbook with live formulas and return the path."""
+        from ideastress.reports.xlsx_model import export_model_xlsx
+
+        out = Path(path)
+        out.write_bytes(export_model_xlsx(financials, title=title))
+        return out

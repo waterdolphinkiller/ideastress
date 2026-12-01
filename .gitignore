@@ -1,0 +1,4 @@
+
+# Local caches created by tests and CLI runs
+ideastress_cache.db
+*.db-journal
