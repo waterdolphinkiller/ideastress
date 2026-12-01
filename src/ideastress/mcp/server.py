@@ -7,6 +7,7 @@ import sys
 from decimal import Decimal
 from typing import Any, Dict, List
 
+from ideastress._compat import model_to_json
 from ideastress.benchmarks.base_rates import get_base_rates_for
 from ideastress.config import IdeaStressConfig
 from ideastress.domain.models import AnalysisMode, AnalysisRequest, BusinessType, FinancialInputs
@@ -221,7 +222,7 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
             starting_cash=Decimal(str(arguments.get("starting_cash", 6000))),
         )
         rep = generate_autofix_prescriptions(fin, target_survival_pct=Decimal(str(arguments.get("target_survival_pct", 85))))
-        return json.loads(rep.json() if hasattr(rep, "json") else rep.model_dump_json())
+        return json.loads(model_to_json(rep))
 
     if name == "scan_repo_api_costs":
         rep = scan_repo_api_costs(
@@ -229,7 +230,7 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
             subscription_price_usd=Decimal(str(arguments.get("subscription_price_usd", 29))),
             assumed_daily_calls_per_user=int(arguments.get("assumed_daily_calls_per_user", 20)),
         )
-        return json.loads(rep.json() if hasattr(rep, "json") else rep.model_dump_json())
+        return json.loads(model_to_json(rep))
 
     if name == "scan_geo_arbitrage":
         cfg = IdeaStressConfig.from_env()
@@ -246,7 +247,7 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
             live_provider=live,
             cache=cache,
         )
-        return json.loads(rep.json() if hasattr(rep, "json") else rep.model_dump_json())
+        return json.loads(model_to_json(rep))
 
     if name == "check_scope_creep_finops":
         fin = FinancialInputs(
@@ -261,7 +262,7 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
             feature_name=str(arguments["feature_name"]),
             extra_monthly_cogs_per_user=Decimal(str(arguments["extra_monthly_cogs_per_user"])),
         )
-        return json.loads(res.json() if hasattr(res, "json") else res.model_dump_json())
+        return json.loads(model_to_json(res))
 
     if name == "stress_test_ai_margin":
         inp = AITokenMarginInputs(
@@ -272,7 +273,7 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
             model_preset=str(arguments.get("model_preset", "mid_balanced")),
         )
         r = stress_test_ai_token_margin(inp)
-        return json.loads(r.json() if hasattr(r, "json") else r.model_dump_json())
+        return json.loads(model_to_json(r))
 
     if name == "generate_kill_test_kit":
         req = AnalysisRequest(
@@ -305,7 +306,7 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
             cache=cache,
             location_code=int(arguments.get("location_code", 2840)),
         )
-        return json.loads(res.json() if hasattr(res, "json") else res.model_dump_json())
+        return json.loads(model_to_json(res))
 
     if name == "solve_unit_frontiers":
         inputs = FinancialInputs(
@@ -321,7 +322,7 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
             horizon_months=int(arguments.get("horizon_months", 12)),
         )
         fr = solve_reverse_frontier(inputs)
-        return json.loads(fr.json() if hasattr(fr, "json") else fr.model_dump_json())
+        return json.loads(model_to_json(fr))
 
     if name == "scan_competitor_complaints":
         cfg = IdeaStressConfig.from_env()
@@ -425,7 +426,7 @@ def handle_tool_call(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
         b = load_ledger_yaml(arguments["before_yaml_path"])
         a = load_ledger_yaml(arguments["after_yaml_path"])
         diff = diff_ledgers(b, a)
-        return json.loads(diff.json() if hasattr(diff, "json") else diff.model_dump_json())
+        return json.loads(model_to_json(diff))
 
     if name == "get_industry_base_rates":
         btype = BusinessType(arguments["business_type"])

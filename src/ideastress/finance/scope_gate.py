@@ -12,6 +12,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from ideastress._compat import model_to_dict
 from ideastress.domain.models import FinancialInputs
 from ideastress.finance.engine import q2, run_scenario
 from ideastress.finance.montecarlo import run_monte_carlo
@@ -40,7 +41,7 @@ def check_scope_creep_finops(
     before_sim = run_scenario(base_inputs, "before_feature")
     before_mc = run_monte_carlo(base_inputs, simulations=1000, seed=42)
 
-    after_data = base_inputs.dict()
+    after_data = model_to_dict(base_inputs)
     after_data["variable_cost_per_unit"] = base_inputs.variable_cost_per_unit + extra_monthly_cogs_per_user
     after_data["fixed_monthly_costs"] = base_inputs.fixed_monthly_costs + extra_fixed_monthly_cost
     after_inputs = FinancialInputs(**after_data)
