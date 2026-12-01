@@ -17,6 +17,7 @@ from typing import List, Optional
 import numpy as np
 from pydantic import BaseModel
 
+from ideastress._compat import model_to_dict
 from ideastress.domain.models import BusinessType, FinancialInputs
 from ideastress.finance.engine import compute_payment_fee_per_unit, q2, validate_financial_inputs
 from ideastress.finance.montecarlo import run_monte_carlo
@@ -44,7 +45,7 @@ class AutoFixReport(BaseModel):
 
 
 def _copy_inputs(inputs: FinancialInputs, **updates) -> FinancialInputs:
-    d = inputs.dict()
+    d = model_to_dict(inputs)
     d.update(updates)
     return FinancialInputs(**d)
 

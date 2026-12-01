@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 from typing import List, Optional
 
+from ideastress._compat import model_to_json
 from ideastress.domain.models import AnalysisResult
 
 
@@ -34,7 +35,7 @@ class SQLiteAnalysisStore:
             conn.commit()
 
     def save(self, result: AnalysisResult) -> None:
-        payload = result.json() if hasattr(result, "json") else result.model_dump_json()
+        payload = model_to_json(result)
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """

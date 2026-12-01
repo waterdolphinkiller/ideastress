@@ -17,12 +17,13 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import List, Optional
 
+from ideastress._compat import model_to_dict
 from ideastress.domain.models import BusinessType, FinancialInputs, ReverseFrontier
 from ideastress.finance.engine import q2, run_scenario, validate_financial_inputs
 
 
 def _copy_inputs(inputs: FinancialInputs, **updates) -> FinancialInputs:
-    data = inputs.dict()
+    data = model_to_dict(inputs)
     data.update(updates)
     return FinancialInputs(**data)
 

@@ -9,6 +9,7 @@ from typing import Any, Dict, List
 
 import yaml
 
+from ideastress._compat import model_to_dict
 from ideastress.benchmarks.base_rates import calibrate_against_base_rates
 from ideastress.decision.gate import evaluate_decision_gate
 from ideastress.domain.models import (
@@ -56,7 +57,7 @@ def save_ledger_yaml(request: AnalysisRequest, path: str | Path) -> Path:
     """Serialize an AnalysisRequest into a clean, Git-friendly YAML file."""
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    data = _to_yaml_safe(request.dict())
+    data = _to_yaml_safe(model_to_dict(request))
     p.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
     return p
 
@@ -131,8 +132,8 @@ def diff_ledgers(
         after, fin_after, br_after, claims_after or default_claim, competitors or [], risks or [], default_rt, audit_ok
     )
 
-    flat_b = _flatten_dict(_to_yaml_safe(before.dict()))
-    flat_a = _flatten_dict(_to_yaml_safe(after.dict()))
+    flat_b = _flatten_dict(_to_yaml_safe(model_to_dict(before)))
+    flat_a = _flatten_dict(_to_yaml_safe(model_to_dict(after)))
     changed: List[Dict[str, Any]] = []
     for k in sorted(set(flat_b.keys()) | set(flat_a.keys())):
         if flat_b.get(k) != flat_a.get(k):

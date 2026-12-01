@@ -11,6 +11,7 @@ from rich.console import Console
 from rich.table import Table
 
 from ideastress import __version__
+from ideastress._compat import model_to_json
 from ideastress.benchmarks.base_rates import get_base_rates_for
 from ideastress.benchmarks.suite import run_benchmark_suite
 from ideastress.config import IdeaStressConfig
@@ -165,7 +166,7 @@ def solve(
 def diff(before_yaml: str, after_yaml: str) -> None:
     """Diff two venture.yaml assumption ledgers after real-world experiments."""
     res = diff_ledgers(load_ledger_yaml(before_yaml), load_ledger_yaml(after_yaml))
-    console.print_json(res.json() if hasattr(res, "json") else res.model_dump_json())
+    console.print_json(model_to_json(res))
 
 
 @main.command()
@@ -229,7 +230,7 @@ def cpc_check(keywords: str, max_cac: str, cvr: str, location_code: int) -> None
         cache=cache,
         location_code=location_code,
     )
-    console.print_json(res.json() if hasattr(res, "json") else res.model_dump_json())
+    console.print_json(model_to_json(res))
 
 
 @main.command("ai-margin")
@@ -249,7 +250,7 @@ def ai_margin(price: str, daily_requests: int, in_tokens: int, out_tokens: int, 
             model_preset=model,
         )
     )
-    console.print_json(res.json() if hasattr(res, "json") else res.model_dump_json())
+    console.print_json(model_to_json(res))
 
 
 @main.command("kill-kit")
@@ -277,7 +278,7 @@ def radar(url: str, text: str) -> None:
     cfg = IdeaStressConfig.from_env()
     cache = SQLiteSignalCache(cfg.cache_db_path)
     report = check_price_drift(url, text, cache)
-    console.print_json(report.json() if hasattr(report, "json") else report.model_dump_json())
+    console.print_json(model_to_json(report))
 
 
 @main.command("geo-scan")
@@ -290,7 +291,7 @@ def geo_scan(keywords: str, us_max_cac: str, cvr: str) -> None:
     cache = SQLiteSignalCache(cfg.cache_db_path)
     kw_list = [k.strip() for k in keywords.split(",") if k.strip()]
     rep = scan_geo_arbitrage(kw_list, us_max_viable_cac_usd=Decimal(us_max_cac), assumed_conversion_rate=Decimal(cvr), cache=cache)
-    console.print_json(rep.json() if hasattr(rep, "json") else rep.model_dump_json())
+    console.print_json(model_to_json(rep))
 
 
 @main.command("scope-gate")
@@ -310,7 +311,7 @@ def scope_gate(price: str, var_cost: str, fixed_cost: str, cash: str, feature: s
         starting_cash=Decimal(cash),
     )
     res = check_scope_creep_finops(fin, feature_name=feature, extra_monthly_cogs_per_user=Decimal(extra_cogs))
-    console.print_json(res.json() if hasattr(res, "json") else res.model_dump_json())
+    console.print_json(model_to_json(res))
 
 
 @main.command("proof-card")
@@ -348,7 +349,7 @@ def autofix(btype: str, price: str, var_cost: str, fixed_cost: str, new_customer
         starting_cash=Decimal(cash),
     )
     rep = generate_autofix_prescriptions(fin, target_survival_pct=Decimal(target_survival))
-    console.print_json(rep.json() if hasattr(rep, "json") else rep.model_dump_json())
+    console.print_json(model_to_json(rep))
 
 
 @main.command("scan-repo")
@@ -358,7 +359,7 @@ def autofix(btype: str, price: str, var_cost: str, fixed_cost: str, new_customer
 def scan_repo(repo_path: str, price: str, daily_calls: int) -> None:
     """Statically scan a codebase for AI API costs, unbounded loops, and missing token caps."""
     rep = scan_repo_api_costs(repo_path, subscription_price_usd=Decimal(price), assumed_daily_calls_per_user=daily_calls)
-    console.print_json(rep.json() if hasattr(rep, "json") else rep.model_dump_json())
+    console.print_json(model_to_json(rep))
 
 
 @main.command()

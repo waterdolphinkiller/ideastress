@@ -5,13 +5,12 @@ from __future__ import annotations
 import json
 from html import escape
 
+from ideastress._compat import model_to_json
 from ideastress.domain.models import AnalysisResult
 
 
 def render_json(result: AnalysisResult) -> str:
-    if hasattr(result, "json"):
-        return result.json(indent=2)
-    return result.model_dump_json(indent=2)
+    return model_to_json(result, indent=2)
 
 
 def render_markdown(result: AnalysisResult) -> str:
