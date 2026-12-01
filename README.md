@@ -2,7 +2,7 @@
 
 **Falsify the math _before_ you write the code.**
 
-**[Live 10-in-1 Workbench](https://waterdolphinkiller.github.io/ideastress/)** · **[12-Tool MCP Server](#12-tool-mcp-server-claude-code--cursor--codex)** · **[GitHub Action CI Gate](#github-action-ai-cost--finops-ci-gate)** · **[MIT License](LICENSE)** · `47/47 Tests Passing`
+**[Live 10-in-1 Workbench](https://waterdolphinkiller.github.io/ideastress/)** · **[13-Tool MCP Server](#13-tool-mcp-server-claude-code--cursor--codex)** · **[Excel Model Export](#excel-model-export-live-formulas)** · **[GitHub Action CI Gate](#github-action-ai-cost--finops-ci-gate)** · **[MIT License](LICENSE)** · `64/64 Tests Passing`
 
 ![IdeaStress v0.8.1 Interactive Demo](assets/ideastress_demo.gif)
 
@@ -26,6 +26,20 @@ Open the **[Flagship 10-in-1 Interactive Workbench](https://waterdolphinkiller.g
 | 10 | **Startup Runway & Burn Stress-Tester** | Base runway vs. downside shock (−30% revenue, 50% slower growth, +20% cost overrun) | [Open Runway Tester](https://waterdolphinkiller.github.io/ideastress/startup-runway-calculator/) |
 
 *AI Search & GEO Index:* [`llms.txt`](https://waterdolphinkiller.github.io/ideastress/llms.txt) · [`llms-full.txt`](https://waterdolphinkiller.github.io/ideastress/llms-full.txt)
+
+## Excel Model Export (live formulas)
+
+Investors, co-founders and accountants want a spreadsheet they can change, not a PDF. `export-xlsx` writes the financial model as an `.xlsx` in which every number is a formula:
+
+```bash
+ideastress export-xlsx --input examples/saas_accounting.yaml --out model.xlsx
+```
+
+- **Assumptions:** every input sits in a yellow cell with a readable name (`Price`, `Churn`, `AcqSpend`, ...), plus the Conservative / Base / Optimistic multipliers.
+- **Base, Conservative, Optimistic:** these sheets show drivers, unit economics (contribution, break-even, CAC, LTV, LTV:CAC, payback) and a month-by-month table: customers, churn, revenue, costs, tax reserve and cash.
+- **Summary:** the three scenarios side by side.
+
+Change a yellow cell in Excel, LibreOffice or Google Sheets and everything recalculates. The formulas reproduce `ideastress analyze` to the cent; CI checks this for every example ledger and all three scenarios. Each formula cell also stores its value, so previews that do not recalculate still show numbers. The writer has no extra dependencies. The same export is available as the `export_model_xlsx` MCP tool and as `IdeaStress().export_xlsx(financials, "model.xlsx")`.
 
 ## GitHub Action (AI Cost & FinOps CI Gate)
 
@@ -66,7 +80,7 @@ ideastress scan-repo ./my-saas --price 29
 python3 scripts/run_benchmark.py
 ```
 
-## 12-Tool MCP Server (Claude Code / Cursor / Codex)
+## 13-Tool MCP Server (Claude Code / Cursor / Codex)
 
 Launch the zero-dependency stdio JSON-RPC 2.0 MCP server:
 

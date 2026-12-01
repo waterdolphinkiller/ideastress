@@ -67,7 +67,7 @@ def process_batch(items):
     def test_v07_mcp_12_tools_and_cli_commands(self):
         list_resp = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         names = [t["name"] for t in list_resp["result"]["tools"]]
-        self.assertEqual(len(names), 12)
+        self.assertEqual(len(names), 13)
         self.assertIn("auto_fix_unit_economics", names)
         self.assertIn("scan_repo_api_costs", names)
 
