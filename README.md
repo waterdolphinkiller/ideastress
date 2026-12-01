@@ -2,7 +2,7 @@
 
 **Falsify the math _before_ you write the code.**
 
-**[Live 10-in-1 Workbench](https://waterdolphinkiller.github.io/ideastress/)** · **[13-Tool MCP Server](#13-tool-mcp-server-claude-code--cursor--codex)** · **[Excel Model Export](#excel-model-export-live-formulas)** · **[GitHub Action CI Gate](#github-action-ai-cost--finops-ci-gate)** · **[MIT License](LICENSE)** · `64/64 Tests Passing`
+**[Live 10-in-1 Workbench](https://waterdolphinkiller.github.io/ideastress/)** · **[13-Tool MCP Server](#13-tool-mcp-server-claude-code--cursor--codex)** · **[Excel Model Export](#excel-model-export-live-formulas)** · **[GitHub Action CI Gate](#github-action-ai-cost--finops-ci-gate)** · **[MIT License](LICENSE)** · `58/58 Tests Passing`
 
 ![IdeaStress v0.8.1 Interactive Demo](assets/ideastress_demo.gif)
 

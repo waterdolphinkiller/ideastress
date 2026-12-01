@@ -2,12 +2,13 @@
 
 import io
 import re
+import tempfile
+import unittest
 import zipfile
 from decimal import Decimal
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-import pytest
 from click.testing import CliRunner
 
 from ideastress.cli import main
@@ -51,8 +52,7 @@ def as_number(v):
     return None if isinstance(v, str) else v
 
 
-@pytest.mark.parametrize("name,inputs", ledger_inputs(), ids=lambda x: x if isinstance(x, str) else "")
-def test_formulas_reproduce_the_engine(name, inputs):
+def check_formulas_reproduce_the_engine(name, inputs):
     sheets, names = build_model_workbook(inputs)
     wb = evaluated_workbook(sheets, names)
     mults = {"Base": {}, "Conservative": dict(price_mult=Decimal("0.90"), new_cust_mult=Decimal("0.65"), var_cost_mult=Decimal("1.15"),
@@ -80,7 +80,7 @@ def test_formulas_reproduce_the_engine(name, inputs):
         assert wb.value(scen, "B34") == ("yes" if expected.min_cash_balance >= 0 else "no")
 
 
-def test_summary_sheet_points_at_the_scenarios():
+def check_summary_sheet_points_at_the_scenarios():
     inputs = load_ledger_yaml(ROOT / "examples" / "saas_accounting.yaml").financials
     sheets, names = build_model_workbook(inputs)
     wb = evaluated_workbook(sheets, names)
@@ -90,7 +90,7 @@ def test_summary_sheet_points_at_the_scenarios():
     assert wb.value("Summary", "B14") == wb.value("Conservative", "B29")
 
 
-def test_changing_an_assumption_recalculates_every_sheet():
+def check_changing_an_assumption_recalculates_every_sheet():
     inputs = load_ledger_yaml(ROOT / "examples" / "saas_accounting.yaml").financials
     sheets, names = build_model_workbook(inputs)
     assumptions = next(s for s in sheets if s.name == "Assumptions")
@@ -101,7 +101,7 @@ def test_changing_an_assumption_recalculates_every_sheet():
     assert abs(wb.value("Base", "B29") - float(expected.ending_cash_balance)) <= 0.011
 
 
-def test_xlsx_file_is_well_formed_with_formulas_names_and_cached_values():
+def check_xlsx_file_is_well_formed_with_formulas_names_and_cached_values():
     inputs = load_ledger_yaml(ROOT / "examples" / "saas_accounting.yaml").financials
     data = export_model_xlsx(inputs, title="Bookkeeping SaaS")
     z = zipfile.ZipFile(io.BytesIO(data))
@@ -123,7 +123,7 @@ def test_xlsx_file_is_well_formed_with_formulas_names_and_cached_values():
     assert "Price" in xml and "&lt;&gt;" not in re.sub(r"<f>[^<]*</f>", "", xml)
 
 
-def test_mcp_tool_writes_the_workbook(tmp_path):
+def check_mcp_tool_writes_the_workbook(tmp_path):
     from ideastress.mcp.server import handle_tool_call
 
     out = tmp_path / "m.xlsx"
@@ -133,8 +133,38 @@ def test_mcp_tool_writes_the_workbook(tmp_path):
     assert abs(res["headline"]["base"]["ending_cash"] - 32760.22) <= 0.011
 
 
-def test_cli_export(tmp_path):
+def check_cli_export(tmp_path):
     out = tmp_path / "model.xlsx"
     res = CliRunner().invoke(main, ["export-xlsx", "--input", str(ROOT / "examples" / "local_cleaning.yaml"), "--out", str(out)])
     assert res.exit_code == 0, res.output
     assert zipfile.is_zipfile(out)
+
+
+class TestXlsxModelExport(unittest.TestCase):
+    """unittest entry points (CI runs `python -m unittest discover`)."""
+
+    def test_formulas_reproduce_the_engine(self):
+        for name, inputs in ledger_inputs():
+            with self.subTest(ledger=name):
+                check_formulas_reproduce_the_engine(name, inputs)
+
+    def test_summary_sheet_points_at_the_scenarios(self):
+        check_summary_sheet_points_at_the_scenarios()
+
+    def test_changing_an_assumption_recalculates_every_sheet(self):
+        check_changing_an_assumption_recalculates_every_sheet()
+
+    def test_xlsx_file_is_well_formed(self):
+        check_xlsx_file_is_well_formed_with_formulas_names_and_cached_values()
+
+    def test_mcp_tool_writes_the_workbook(self):
+        with tempfile.TemporaryDirectory() as d:
+            check_mcp_tool_writes_the_workbook(Path(d))
+
+    def test_cli_export(self):
+        with tempfile.TemporaryDirectory() as d:
+            check_cli_export(Path(d))
+
+
+if __name__ == "__main__":
+    unittest.main()
