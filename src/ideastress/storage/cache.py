@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Optional, Tuple
 
@@ -23,7 +24,7 @@ class SQLiteSignalCache:
         self._init_db()
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS signal_cache (
@@ -41,7 +42,7 @@ class SQLiteSignalCache:
     def get(self, namespace: str, cache_key: str, *, now: Optional[float] = None) -> Tuple[Optional[Any], bool]:
         """Return (payload, True) if a fresh cached entry exists, else (None, False)."""
         ts = now if now is not None else time.time()
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             row = conn.execute(
                 """
                 SELECT payload_json, expires_at FROM signal_cache
@@ -70,7 +71,7 @@ class SQLiteSignalCache:
     ) -> None:
         ts = now if now is not None else time.time()
         expires_at = ts + (ttl_days * 86400.0)
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO signal_cache

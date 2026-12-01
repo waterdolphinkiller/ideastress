@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import List, Optional
 
@@ -19,7 +20,7 @@ class SQLiteAnalysisStore:
         self._init_db()
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS analyses (
@@ -36,7 +37,7 @@ class SQLiteAnalysisStore:
 
     def save(self, result: AnalysisResult) -> None:
         payload = model_to_json(result)
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO analyses
@@ -55,7 +56,7 @@ class SQLiteAnalysisStore:
             conn.commit()
 
     def get(self, analysis_id: str) -> Optional[AnalysisResult]:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             row = conn.execute(
                 "SELECT payload_json FROM analyses WHERE analysis_id = ?",
                 (analysis_id,),
@@ -65,7 +66,7 @@ class SQLiteAnalysisStore:
             return AnalysisResult.parse_raw(row[0])
 
     def list_recent(self, limit: int = 20) -> List[dict]:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             rows = conn.execute(
                 """
                 SELECT analysis_id, created_at, idea, verdict, status
