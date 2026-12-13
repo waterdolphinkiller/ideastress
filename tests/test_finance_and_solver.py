@@ -1,16 +1,38 @@
 """Unit tests for deterministic Decimal finance engine & Reverse Unit-Economics Solver."""
 
 import unittest
+from copy import deepcopy
 from decimal import Decimal
 
 from ideastress.benchmarks.base_rates import calibrate_against_base_rates
 from ideastress.domain.models import BusinessType, FinancialInputs
 from ideastress.exceptions import CurrencyMismatchError, FinancialValidationError
-from ideastress.finance.engine import run_full_financial_analysis, run_scenario
+from ideastress.finance.engine import compute_payment_fee_per_unit, run_full_financial_analysis, run_scenario
 from ideastress.finance.solver import solve_reverse_frontier
 
 
 class TestFinanceEngineAndSolver(unittest.TestCase):
+    def test_scenario_fee_equivalence(self):
+        for processor, business, multiplier, price, expected in [
+            ("stripe_us", BusinessType.SAAS, "1.2", 120, "116.22"),
+            ("stripe_us", BusinessType.SAAS, "0.8", 80, "77.38"),
+            ("stripe_us", BusinessType.SAAS, "1", 100, "96.80"),
+            ("none", BusinessType.SAAS, "1.2", 120, "120.00"),
+            ("stripe_us", BusinessType.MARKETPLACE, "1.2", 120, "23.00"),
+        ]:
+            with self.subTest(processor=processor, business=business, multiplier=multiplier):
+                params = dict(business_type=business, refund_rate=0, payment_processor=processor, take_rate=Decimal("0.2"))
+                inputs = FinancialInputs(unit_price=100, **params)
+                original = deepcopy(inputs)
+                adjusted = run_scenario(inputs, price_mult=Decimal(multiplier))
+                direct = run_scenario(FinancialInputs(unit_price=price, **params))
+                self.assertEqual(inputs, original)
+                self.assertEqual(direct.unit_contribution_margin, Decimal(expected))
+                self.assertEqual(adjusted.unit_contribution_margin, direct.unit_contribution_margin)
+
+        base = FinancialInputs(unit_price=100, payment_processor="stripe_us")
+        self.assertEqual(compute_payment_fee_per_unit(base), Decimal("3.20"))
+
     def test_saas_base_scenario_and_exact_formulas(self):
         inputs = FinancialInputs(
             business_type=BusinessType.SAAS,
