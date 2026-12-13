@@ -60,14 +60,14 @@ PAYMENT_PROCESSOR_FEES = {
 }
 
 
-def compute_payment_fee_per_unit(inputs: FinancialInputs) -> Decimal:
-    """Compute per-transaction payment processing fee based on selected preset."""
+def compute_payment_fee_per_unit(inputs: FinancialInputs, *, unit_price: Optional[Decimal] = None) -> Decimal:
+    """Compute the processing fee at the scenario price, defaulting to the input price."""
     pct, flat = PAYMENT_PROCESSOR_FEES.get(inputs.payment_processor, (Decimal("0.00"), Decimal("0.00")))
-    gross_charge = inputs.unit_price
+    gross_charge = inputs.unit_price if unit_price is None else unit_price
     if inputs.business_type == BusinessType.MARKETPLACE:
         # Marketplace typically processes full GMV or platform fee depending on setup; compute on net take
         take_rate = inputs.take_rate if inputs.take_rate is not None else Decimal("0.15")
-        gross_charge = inputs.unit_price * take_rate
+        gross_charge *= take_rate
     return q2(gross_charge * pct + flat)
 
 
@@ -95,7 +95,7 @@ def run_scenario(
     validate_financial_inputs(inputs)
 
     adj_price = inputs.unit_price * price_mult
-    payment_fee = compute_payment_fee_per_unit(inputs)
+    payment_fee = compute_payment_fee_per_unit(inputs, unit_price=adj_price)
     adj_var_cost = inputs.variable_cost_per_unit * (Decimal('1') + inputs.us_payroll_tax_burden_pct) * var_cost_mult + payment_fee
     adj_fixed = inputs.fixed_monthly_costs * fixed_cost_mult
     adj_acq_spend = inputs.monthly_acquisition_spend * acq_spend_mult
